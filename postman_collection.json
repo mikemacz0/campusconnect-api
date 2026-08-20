@@ -1,0 +1,1067 @@
+{
+  "info": {
+    "_postman_id": "campusconnect-api-module9",
+    "name": "CampusConnect API — Module 9",
+    "description": "Complete Postman collection for the CampusConnect REST API.\n\nMobile Computing Course — Module 9: Laravel Project Setup & RESTful API Design\n\n---\n\n## How to Use\n\n1. Import this file into Postman\n2. Set the `base_url` collection variable to `http://127.0.0.1:8000/api/v1`\n3. Start with the **Health Check** request to verify the server is running\n4. Run **Register** or **Login** to get a Bearer token\n5. The token is automatically saved to the `token` collection variable\n6. All protected requests use the saved token automatically\n\n---\n\n## Test Order (Recommended)\n1. Health Check\n2. Register or Login\n3. Get Current User (me)\n4. All Announcements endpoints\n5. All Events endpoints (including RSVP)\n6. Schedules\n7. Notifications\n8. Chatbot\n9. Logout",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1",
+      "type": "string",
+      "description": "Base URL for the CampusConnect API. Change this if your server runs on a different port."
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string",
+      "description": "Bearer token — automatically set after Login or Register."
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "🟢 Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Verify the CampusConnect API is running.\n\nExpected Response:\n- Status: 200 OK\n- success: true\n- API version and timestamp"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔐 Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Automatically save the token after registration",
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('token', response.data.token);",
+                  "        console.log('Token saved:', response.data.token);",
+                  "    }",
+                  "}",
+                  "",
+                  "// Tests",
+                  "pm.test('Status is 201 Created', () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response has success: true', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test('Response contains token', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('token');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Juan dela Cruz\",\n    \"email\": \"juan@university.edu\",\n    \"password\": \"SecurePass123!\",\n    \"password_confirmation\": \"SecurePass123!\",\n    \"student_id\": \"2021-00123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new student account.\n\nThe token is automatically saved to the collection variable after a successful registration.\n\nExpected Response:\n- Status: 201 Created\n- success: true\n- data.user — the new user object\n- data.token — Bearer token for subsequent requests"
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Automatically save the token after login",
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.data && response.data.token) {",
+                  "        pm.collectionVariables.set('token', response.data.token);",
+                  "        console.log('Token saved:', response.data.token);",
+                  "    }",
+                  "}",
+                  "",
+                  "pm.test('Status is 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has token', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('token');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"student@university.edu\",\n    \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with an existing account.\n\nTest credentials (after running db:seed):\n- Email: student@university.edu\n- Password: password123\n\nThe token is automatically saved to {{token}} collection variable.\n\nExpected Response:\n- Status: 200 OK\n- data.token — use this as Bearer token"
+          },
+          "response": []
+        },
+        {
+          "name": "Login — Invalid Credentials",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test('success is false', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"student@university.edu\",\n    \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Test login with wrong credentials.\n\nExpected Response:\n- Status: 401 Unauthorized\n- success: false\n- Message about invalid credentials"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current User (me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has user data', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('email');",
+                  "    pm.expect(json.data).to.have.property('name');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get the currently authenticated user's profile.\n\nRequires: Bearer token\n\nExpected Response:\n- Status: 200 OK\n- data — user profile object"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Clear the saved token after logout",
+                  "if (pm.response.code === 200) {",
+                  "    pm.collectionVariables.set('token', '');",
+                  "    console.log('Token cleared after logout.');",
+                  "}",
+                  "",
+                  "pm.test('Status is 200 OK', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('success is true', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Logout the current user and revoke the Bearer token.\n\nRequires: Bearer token\n\nNote: The token is automatically cleared from the collection variable after logout.\n\nExpected Response:\n- Status: 200 OK\n- Logout success message"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📢 Announcements",
+      "item": [
+        {
+          "name": "List All Announcements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('data is an array', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    pm.expect(json.data.length).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"]
+            },
+            "description": "Get all campus announcements. Pinned announcements appear first.\n\nOptional query parameters:\n- ?category=Academic\n- ?pinned=true\n\nExpected: 200 OK with array of announcements"
+          },
+          "response": []
+        },
+        {
+          "name": "List Announcements — Filter by Category",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements?category=Academic",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"],
+              "query": [{ "key": "category", "value": "Academic" }]
+            },
+            "description": "Filter announcements by category.\n\nTry different values: Academic, Events, IT Services, Financial Aid"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('data has title field', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements/1",
+              "host": ["{{base_url}}"],
+              "path": ["announcements", "1"]
+            },
+            "description": "Get a single announcement by ID.\n\nExpected: 200 OK with single announcement object"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Announcement — Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('success is false', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements/9999",
+              "host": ["{{base_url}}"],
+              "path": ["announcements", "9999"]
+            },
+            "description": "Test 404 response when announcement ID does not exist.\n\nExpected: 404 Not Found with error message"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('data has all fields', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('title');",
+                  "    pm.expect(json.data).to.have.property('body');",
+                  "    pm.expect(json.data).to.have.property('category');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"University Council Meeting — All Students Invited\",\n    \"body\": \"The University Student Council will hold an open meeting on September 5, 2025 at 2:00 PM in the Main Auditorium. All students are invited to raise their concerns and suggestions for the upcoming semester.\",\n    \"category\": \"Student Affairs\",\n    \"priority\": \"medium\",\n    \"is_pinned\": false,\n    \"expires_at\": \"2025-09-05 17:00:00\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/announcements",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"]
+            },
+            "description": "Create a new campus announcement.\n\nRequired fields: title, body, category\nOptional fields: priority (low/medium/high), is_pinned, expires_at\n\nExpected: 201 Created with the new announcement object"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Announcement — Validation Error",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 422 Unprocessable Entity', () => pm.response.to.have.status(422));",
+                  "pm.test('errors object is present', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('errors');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"body\": \"Missing the title and category fields on purpose.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/announcements",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"]
+            },
+            "description": "Test validation — missing required fields.\n\nExpected: 422 Unprocessable Entity with validation error details"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('title is updated', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.is_pinned).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"is_pinned\": true,\n    \"priority\": \"high\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/announcements/1",
+              "host": ["{{base_url}}"],
+              "path": ["announcements", "1"]
+            },
+            "description": "Update an existing announcement.\n\nOnly include the fields you want to change (partial update supported).\n\nExpected: 200 OK with updated announcement"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('success is true', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements/5",
+              "host": ["{{base_url}}"],
+              "path": ["announcements", "5"]
+            },
+            "description": "Delete an announcement by ID.\n\nExpected: 200 OK with success message (no data)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🎉 Events",
+      "item": [
+        {
+          "name": "List All Events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events",
+              "host": ["{{base_url}}"],
+              "path": ["events"]
+            },
+            "description": "Get all campus events sorted by date (soonest first).\n\nOptional query params:\n- ?category=Academic\n- ?status=upcoming\n- ?free=true\n\nExpected: 200 OK with array of events"
+          },
+          "response": []
+        },
+        {
+          "name": "List Events — Filter by Category",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events?category=Academic",
+              "host": ["{{base_url}}"],
+              "path": ["events"],
+              "query": [{ "key": "category", "value": "Academic" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Event",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events/2",
+              "host": ["{{base_url}}"],
+              "path": ["events", "2"]
+            },
+            "description": "Get a single event with full details including seats_available and is_full.\n\nExpected: 200 OK with event object"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Event — Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events/9999",
+              "host": ["{{base_url}}"],
+              "path": ["events", "9999"]
+            },
+            "description": "Test 404 response for a non-existent event.\n\nExpected: 404 Not Found"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"title\": \"Research Symposium 2025\",\n    \"description\": \"Annual research paper presentation event for all departments. Students and faculty are invited to present their research findings and innovations to the academic community.\",\n    \"location\": \"College of Arts Auditorium, Building A\",\n    \"date\": \"2025-10-20\",\n    \"time_start\": \"08:00:00\",\n    \"time_end\": \"17:00:00\",\n    \"category\": \"Academic\",\n    \"capacity\": 250,\n    \"is_free\": true,\n    \"registration_deadline\": \"2025-10-15\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/events",
+              "host": ["{{base_url}}"],
+              "path": ["events"]
+            },
+            "description": "Create a new campus event.\n\nRequired: title, description, location, date, time_start, time_end, category, capacity\nOptional: is_free, registration_deadline\n\nExpected: 201 Created"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Event",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"capacity\": 400,\n    \"location\": \"Main Gymnasium, Ground Floor\",\n    \"status\": \"upcoming\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/events/1",
+              "host": ["{{base_url}}"],
+              "path": ["events", "1"]
+            },
+            "description": "Update specific fields of an event.\n\nExpected: 200 OK with updated event"
+          },
+          "response": []
+        },
+        {
+          "name": "RSVP to Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('RSVP data is returned', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('rsvp_id');",
+                  "    pm.expect(json.data).to.have.property('event_title');",
+                  "    pm.expect(json.data.status).to.equal('confirmed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events/2/rsvp",
+              "host": ["{{base_url}}"],
+              "path": ["events", "2", "rsvp"]
+            },
+            "description": "RSVP (register) the current user for an event.\n\nExpected: 201 Created with RSVP confirmation object including event details and confirmation status"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events/4",
+              "host": ["{{base_url}}"],
+              "path": ["events", "4"]
+            },
+            "description": "Delete an event by ID.\n\nExpected: 200 OK with success message"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📅 Schedules",
+      "item": [
+        {
+          "name": "Get Student Schedule",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Schedule has student and weekly_schedule', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('student');",
+                  "    pm.expect(json.data).to.have.property('weekly_schedule');",
+                  "    pm.expect(json.data.weekly_schedule).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/schedules",
+              "host": ["{{base_url}}"],
+              "path": ["schedules"]
+            },
+            "description": "Get the authenticated student's full weekly class schedule.\n\nReturns schedule organized by day with subject details.\n\nOptional: ?day=Monday to filter by day\n\nExpected: 200 OK with student info and weekly schedule"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Schedule — Filter by Day",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/schedules?day=Monday",
+              "host": ["{{base_url}}"],
+              "path": ["schedules"],
+              "query": [{ "key": "day", "value": "Monday" }]
+            },
+            "description": "Filter schedule by a specific day.\n\nValues: Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday\n\nExpected: 200 OK with only the specified day's schedule"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔔 Notifications",
+      "item": [
+        {
+          "name": "List All Notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has unread_count', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('unread_count');",
+                  "    pm.expect(json.data).to.have.property('notifications');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"]
+            },
+            "description": "Get all notifications for the current user.\nUnread notifications appear first.\n\nOptional:\n- ?unread=true   — Show only unread\n- ?type=warning  — Filter by type\n\nExpected: 200 OK with unread_count and notifications array"
+          },
+          "response": []
+        },
+        {
+          "name": "List Unread Notifications Only",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications?unread=true",
+              "host": ["{{base_url}}"],
+              "path": ["notifications"],
+              "query": [{ "key": "unread", "value": "true" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Single Notification",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications/1",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "1"]
+            },
+            "description": "Get a specific notification by ID.\n\nExpected: 200 OK with notification object"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification as Read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('is_read is now true', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.is_read).to.be.true;",
+                  "    pm.expect(json.data.read_at).to.not.be.null;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications/1/read",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "1", "read"]
+            },
+            "description": "Mark a notification as read.\n\nExpected: 200 OK with updated notification where is_read=true and read_at is set"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications/6",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "6"]
+            },
+            "description": "Delete a notification.\n\nExpected: 200 OK with success message"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notification — Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/notifications/9999",
+              "host": ["{{base_url}}"],
+              "path": ["notifications", "9999"]
+            },
+            "description": "Test 404 response for non-existent notification.\n\nExpected: 404 Not Found"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🤖 AI Chatbot",
+      "item": [
+        {
+          "name": "Chat — Enrollment Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Response has bot_response', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.have.property('bot_response');",
+                  "    pm.expect(json.data).to.have.property('suggestions');",
+                  "    pm.expect(json.data.suggestions).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"When is the enrollment deadline?\",\n    \"conversation_id\": \"session-001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            },
+            "description": "Send an enrollment-related message to the chatbot.\n\nExpected: 200 OK with bot_response about enrollment and follow-up suggestions"
+          },
+          "response": []
+        },
+        {
+          "name": "Chat — Event Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"What events are happening this month?\",\n    \"conversation_id\": \"session-001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chat — WiFi Query",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"How do I connect to campus WiFi?\",\n    \"conversation_id\": \"session-002\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chat — Greeting",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"Hello! What can you help me with?\",\n    \"conversation_id\": \"session-003\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Chat — Unknown Query (Fallback)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"xyzabcunknowntopictest\",\n    \"conversation_id\": \"session-004\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            },
+            "description": "Test the fallback response when the chatbot doesn't understand the query.\n\nExpected: 200 OK with a helpful fallback message listing available topics"
+          },
+          "response": []
+        },
+        {
+          "name": "Chat — Validation Error (Empty Message)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 422 Unprocessable Entity', () => pm.response.to.have.status(422));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chatbot",
+              "host": ["{{base_url}}"],
+              "path": ["chatbot"]
+            },
+            "description": "Test validation with an empty message.\n\nExpected: 422 Unprocessable Entity"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "🔒 Auth Protection Tests",
+      "item": [
+        {
+          "name": "Access Protected Route Without Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('success is false', () => {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.success).to.be.false;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/announcements",
+              "host": ["{{base_url}}"],
+              "path": ["announcements"]
+            },
+            "description": "Test that protected routes return 401 when no Bearer token is provided.\n\nThis simulates what happens when the Flutter app hasn't logged in yet.\n\nExpected: 401 Unauthorized"
+          },
+          "response": []
+        },
+        {
+          "name": "Access Protected Route With Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 401 Unauthorized', () => pm.response.to.have.status(401));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "invalid-fake-token-12345", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{base_url}}/events",
+              "host": ["{{base_url}}"],
+              "path": ["events"]
+            },
+            "description": "Test that an invalid/expired token returns 401.\n\nExpected: 401 Unauthorized"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
